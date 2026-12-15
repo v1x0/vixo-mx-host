@@ -5,7 +5,7 @@
       <span class="layout__title">{{ appName }}</span>
     </a>
 
-    @if (user(); as currentUser) {
+    @if (showNavigation()) {
       <nav class="layout__nav" aria-label="Aplicaciones">
         <a mat-button routerLink="/home" routerLinkActive="layout__link--active" ariaCurrentWhenActive="page">
           Inicio
@@ -17,7 +17,9 @@
           </a>
         }
       </nav>
+    }
 
+    @if (user(); as currentUser) {
       <span class="layout__spacer"></span>
       <span class="layout__user">{{ currentUser.username }} · {{ currentUser.roles.join(', ') }}</span>
       <button mat-button type="button" class="layout__logout" aria-label="Cerrar sesión" (click)="logout()">

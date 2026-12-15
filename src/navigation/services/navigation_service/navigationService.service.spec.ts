@@ -4,6 +4,7 @@ import {
   AuthenticationService,
   SessionUser,
 } from '../../../authentication/services/authentication_service/authenticationService.service';
+import { SHELL_CONFIG } from '../../../configuration';
 import { MFE_REGISTRY, MfeRegistryEntry } from '../../../federation/registry';
 import { NavigationService } from './navigationService.service';
 
@@ -50,5 +51,19 @@ describe('NavigationService', () => {
 
     user.set(null);
     expect(service.menu()).toEqual([]);
+  });
+});
+
+describe('NavigationService without authentication', () => {
+  it('should list every MFE without a session', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthenticationService, useValue: { user: signal(null) } },
+        { provide: SHELL_CONFIG, useValue: { authentication: false, startPath: 'home' } },
+        { provide: MFE_REGISTRY, useValue: [entry('customers', ['Administrator']), entry('help', [])] },
+      ],
+    });
+
+    expect(TestBed.inject(NavigationService).menu().map((item) => item.path)).toEqual(['/customers', '/help']);
   });
 });

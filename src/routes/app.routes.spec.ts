@@ -6,6 +6,7 @@ import {
   AuthenticationService,
   SessionUser,
 } from '../authentication/services/authentication_service/authenticationService.service';
+import { SHELL_CONFIG } from '../configuration';
 import { MFE_REGISTRY, MfeRegistryEntry } from '../federation/registry';
 import { REMOTE_MODULE_LOADER } from '../federation/loader';
 import { RemoteRoutesService } from '../federation/services/remote_routes_service/remoteRoutesService.service';
@@ -85,6 +86,44 @@ describe('buildRoutes', () => {
       user.set({ username: 'admin', roles: ['Administrator'] });
 
       expect(await navigate('/customers')).toBe('/customers');
+      expect(loadRoutes).toHaveBeenCalledWith(ENTRY);
+    });
+  });
+
+  describe('without authentication', () => {
+    const OPEN = { authentication: false, startPath: 'customers' };
+
+    it('should drop the login and forbidden pages and the feature guards', () => {
+      const routes = buildRoutes([ENTRY], OPEN)[0].children ?? [];
+
+      expect(routes.map((route) => route.path)).toEqual(['home', 'customers', '']);
+      expect(routes.every((route) => route.canMatch === undefined)).toBe(true);
+    });
+
+    it('should start at the configured feature, or at home when it is not registered', () => {
+      const start = (registry: MfeRegistryEntry[], startPath: string) =>
+        (buildRoutes(registry, { ...OPEN, startPath })[0].children ?? []).at(-1)?.redirectTo;
+
+      expect(start([ENTRY], 'customers')).toBe('customers');
+      expect(start([], 'customers')).toBe('home');
+    });
+
+    it('should open the start feature without a session', async () => {
+      const loadRoutes = vi.fn().mockResolvedValue([{ path: '', component: FakeCustomerListComponent }]);
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter(buildRoutes([ENTRY], OPEN)),
+          { provide: AuthenticationService, useValue: { user: signal(null), logout: vi.fn() } },
+          { provide: SHELL_CONFIG, useValue: OPEN },
+          { provide: MFE_REGISTRY, useValue: [ENTRY] },
+          { provide: RemoteRoutesService, useValue: { loadRoutes } },
+        ],
+      });
+
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/');
+
+      expect(TestBed.inject(Router).url).toBe('/customers');
       expect(loadRoutes).toHaveBeenCalledWith(ENTRY);
     });
   });

@@ -15,6 +15,7 @@ The same build works in every environment. At startup the shell reads:
 |---|---|
 | `config/federation.manifest.json` | Remote name → `remoteEntry.json` URL (feature MFEs and the component libraries they use) |
 | `config/mfe.registry.json` | Route-based feature MFEs: path, title, icon and roles |
+| `config/shell.config.json` | `authentication` (`false`: no login, no BFF, every feature open) and `startPath` (where `/` goes: `home` or a feature path). Missing file: login required, start at `home` |
 
 - Development: `config/development/` (copied by `ng serve` only).
 - Production: `config/production/`, copied into the build output as `config/` (Raspberry Pi reverse proxy paths).

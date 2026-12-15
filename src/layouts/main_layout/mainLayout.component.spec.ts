@@ -5,6 +5,7 @@ import {
   AuthenticationService,
   SessionUser,
 } from '../../authentication/services/authentication_service/authenticationService.service';
+import { SHELL_CONFIG } from '../../configuration';
 import { MenuItem, NavigationService } from '../../navigation/services/navigation_service/navigationService.service';
 import { MainLayoutComponent } from './mainLayout.component';
 
@@ -64,6 +65,28 @@ describe('MainLayoutComponent', () => {
 
     expect(logout).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith('/auth');
+    expect(element.querySelector('.layout__logout')).toBeNull();
+  });
+});
+
+describe('MainLayoutComponent without authentication', () => {
+  it('should show the menu without a user nor session actions', async () => {
+    await TestBed.configureTestingModule({
+      imports: [MainLayoutComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: { user: signal(null), logout: vi.fn() } },
+        { provide: NavigationService, useValue: { menu: signal([{ path: '/administracion', title: 'Admin', icon: 'apartment' }]) } },
+        { provide: SHELL_CONFIG, useValue: { authentication: false, startPath: 'administracion' } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(MainLayoutComponent);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+
+    const links = [...element.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/home', '/administracion']);
+    expect(element.querySelector('.layout__user')).toBeNull();
     expect(element.querySelector('.layout__logout')).toBeNull();
   });
 });
