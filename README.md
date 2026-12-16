@@ -41,6 +41,8 @@ npm test -- --watch=false
 
 Includes the router integration test: an unauthorized navigation never downloads the feature MFE.
 
+The Cloudflare Pages Function has its own tests: `npm run test:functions`.
+
 ## Raspberry Pi deployment
 
 1. `npm run build`. The production build includes `config/production` as `config/`.
@@ -57,6 +59,46 @@ The Pi's compose must provide, behind the reverse proxy (same origin as the shel
 | `/mfe/shared/` | `components-shared` remote |
 
 Changing those paths only requires editing `config/*.json` in the copied folder, no rebuild.
+
+## Cloudflare Pages deployment
+
+The shell can also be served by Cloudflare Pages, which adds the persistence API of the `administracion-calle7` feature on the same origin. Pages serves `index.html` for unknown paths (there is no `404.html`), so deep links work.
+
+### `administracion-calle7` persistence API
+
+[`functions/v1/administracion-calle7/[[key]].js`](functions/v1/administracion-calle7/%5B%5Bkey%5D%5D.js) stores the feature's data in a KV namespace bound as **`CALLE7_DATA`**, under the same key it receives.
+
+| Request | Response |
+|---|---|
+| `GET /v1/administracion-calle7/{building\|history}` | `200` with the stored JSON as is (`Content-Type: application/json`, `Cache-Control: no-store`); `404` with no body if nothing is stored yet |
+| `PUT /v1/administracion-calle7/{building\|history}` with a JSON body | `204`; `400` if the body is not valid UTF-8 JSON; `413` over 1 MB |
+| Any other key | `404` |
+| Any other method | `405` |
+
+- The values include owners' names: the function never logs bodies or stored values.
+- **No authentication yet.** The production shell runs without login (`config/shell.config.json`), so anyone who reaches the site can read and overwrite the data. Before real use, add session validation (`401` without a session) and admin-only writes (`403`); the feature's admin key is checked only in the browser and protects nothing.
+- The Free plan is enough: up to 1,000 KV writes and 100,000 reads per day, 100,000 Function requests per day.
+
+### Create the KV namespace and deploy
+
+1. Sign in to Cloudflare once: `npx wrangler login`.
+2. Create the namespace (or in the dashboard: **Storage & Databases → KV → Create**, name `calle7-data`):
+
+   ```bash
+   npx wrangler kv namespace create calle7-data
+   ```
+3. Build and deploy from the repository root, so `functions/` is uploaded with the build. The first deploy creates the Pages project `vixo-mx-host`:
+
+   ```bash
+   npm run build
+   npm run pages:deploy
+   ```
+4. In the dashboard, open **Workers & Pages → vixo-mx-host → Settings → Bindings → Add → KV namespace**. Set the variable name to **`CALLE7_DATA`** and select `calle7-data`, for Production (and Preview if you use it). Then deploy again (`npm run pages:deploy`): bindings apply from the next deployment.
+
+### Run and test locally
+
+- `npm run test:functions`: contract tests of the function with an in-memory KV.
+- `npm run build`, then `npm run pages:dev`: the built shell plus the function on `http://localhost:8788`, with a local KV `CALLE7_DATA` (stored under `.wrangler/`, never uploaded).
 
 ## Adding a route-based feature MFE
 

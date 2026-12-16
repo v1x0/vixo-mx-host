@@ -7,7 +7,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "mock-bff": "node mock-bff/server.mjs"
+    "mock-bff": "node mock-bff/server.mjs",
+    "test:functions": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/functions/*.test.mjs\"",
+    "pages:dev": "wrangler pages dev dist/vixo-mx-host/browser --kv CALLE7_DATA --port 8788",
+    "pages:deploy": "wrangler pages deploy dist/vixo-mx-host/browser --project-name vixo-mx-host"
   },
   "prettier": {
     "printWidth": 100,
@@ -47,6 +50,7 @@
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.174.0"
   }
 }
