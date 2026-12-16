@@ -80,6 +80,20 @@ describe('administracion-calle7 persistence API', () => {
     assert.equal(kv.values.size, 0);
   });
 
+  it('opening the URL in the browser returns 404 without the data; fetch() still gets it', async () => {
+    await putJson('building', BUILDING);
+
+    for (const dest of ['document', 'iframe', 'embed', 'object']) {
+      const response = await call('GET', 'building', undefined, { 'Sec-Fetch-Dest': dest, 'Sec-Fetch-Mode': 'navigate' });
+      assert.equal(response.status, 404);
+      assert.equal(await response.text(), '');
+    }
+
+    const fromApp = await call('GET', 'building', undefined, { 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors' });
+    assert.equal(fromApp.status, 200);
+    assert.deepEqual(await fromApp.json(), BUILDING);
+  });
+
   it('other methods return 405', async () => {
     for (const method of ['POST', 'DELETE', 'PATCH']) {
       const response = await call(method, 'building', method === 'DELETE' ? undefined : '{}');

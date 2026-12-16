@@ -7,6 +7,14 @@ const KEYS = new Set(['building', 'history']);
 const MAX_BYTES = 1024 * 1024;
 
 export async function onRequest({ request, params, env }) {
+  // Only fetch() calls from the app are served (Sec-Fetch-Dest: empty). Opening the URL in a browser tab,
+  // iframe or embed answers 404 so the data is not shown in plain text. Not access control: clients that
+  // omit the header (curl) still get through, and the app's own responses are visible in DevTools.
+  const dest = request.headers.get('Sec-Fetch-Dest');
+  if (dest !== null && dest !== 'empty') {
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   // [[key]] is a catch-all: only a single segment naming a known key is valid
   const segments = [params.key ?? []].flat();
   const key = segments.length === 1 ? segments[0] : null;

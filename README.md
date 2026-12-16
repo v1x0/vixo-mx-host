@@ -74,8 +74,10 @@ The shell can also be served by Cloudflare Pages, which adds the persistence API
 | `PUT /v1/administracion-calle7/{building\|history}` with a JSON body | `204`; `400` if the body is not valid UTF-8 JSON; `413` over 1 MB |
 | Any other key | `404` |
 | Any other method | `405` |
+| Opened in a browser tab, iframe or embed (`Sec-Fetch-Dest` other than `empty`) | `404` with no body |
 
 - The values include owners' names: the function never logs bodies or stored values.
+- Only `fetch()` calls are served, so pasting the URL in the address bar does not show the data in plain text. This hides it from casual viewing only: clients that send no `Sec-Fetch-Dest` header (curl, Postman) still get it, and the app's own responses are visible in DevTools.
 - **No authentication yet.** The production shell runs without login (`config/shell.config.json`), so anyone who reaches the site can read and overwrite the data. Before real use, add session validation (`401` without a session) and admin-only writes (`403`); the feature's admin key is checked only in the browser and protects nothing.
 - The Free plan is enough: up to 1,000 KV writes and 100,000 reads per day, 100,000 Function requests per day.
 
