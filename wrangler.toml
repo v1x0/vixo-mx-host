@@ -1,0 +1,10 @@
+# Cloudflare Pages project of the shell. With this file, Pages takes its bindings from here
+# (the dashboard ones become read-only). Applies to production and preview deployments.
+name = "vixo-mx-host"
+pages_build_output_dir = "dist/vixo-mx-host/browser"
+compatibility_date = "2026-12-01"
+
+# Persistence of the administracion-calle7 feature (functions/v1/administracion-calle7)
+[[kv_namespaces]]
+binding = "CALLE7_DATA"
+id = "73c60d5259774426b23f3a21f506999e"

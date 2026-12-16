@@ -79,26 +79,21 @@ The shell can also be served by Cloudflare Pages, which adds the persistence API
 - **No authentication yet.** The production shell runs without login (`config/shell.config.json`), so anyone who reaches the site can read and overwrite the data. Before real use, add session validation (`401` without a session) and admin-only writes (`403`); the feature's admin key is checked only in the browser and protects nothing.
 - The Free plan is enough: up to 1,000 KV writes and 100,000 reads per day, 100,000 Function requests per day.
 
-### Create the KV namespace and deploy
+### Configuration and deploy
 
-1. Sign in to Cloudflare once: `npx wrangler login`.
-2. Create the namespace (or in the dashboard: **Storage & Databases → KV → Create**, name `calle7-data`):
+[`wrangler.toml`](wrangler.toml) declares the Pages project (`vixo-mx-host`), the build output (`dist/vixo-mx-host/browser`) and the KV binding **`CALLE7_DATA`** → namespace `calle7-data` (id `73c60d5259774426b23f3a21f506999e`). With this file Pages takes the bindings from the repository; the dashboard shows them read-only. The binding applies to production and preview deployments, so previews read and write the same data.
 
-   ```bash
-   npx wrangler kv namespace create calle7-data
-   ```
-3. Build and deploy from the repository root, so `functions/` is uploaded with the build. The first deploy creates the Pages project `vixo-mx-host`:
+To recreate it in another account: create the namespace (dashboard **Storage & Databases → KV → Create**, or `npx wrangler kv namespace create calle7-data`) and replace the `id` in `wrangler.toml`.
 
-   ```bash
-   npm run build
-   npm run pages:deploy
-   ```
-4. In the dashboard, open **Workers & Pages → vixo-mx-host → Settings → Bindings → Add → KV namespace**. Set the variable name to **`CALLE7_DATA`** and select `calle7-data`, for Production (and Preview if you use it). Then deploy again (`npm run pages:deploy`): bindings apply from the next deployment.
+Deploy in one of two ways, always from the repository root so `functions/` is included:
+
+- **Git integration (dashboard):** **Workers & Pages → Create → Pages → Connect to Git**, repository `v1x0/vixo-mx-host`, framework preset `None`, build command `npm run build`, output directory `dist/vixo-mx-host/browser`, root directory empty, environment variable `NODE_VERSION=24`. Every push to the production branch deploys.
+- **From the terminal:** `npx wrangler login` once, then `npm run build` and `npm run pages:deploy -- --branch main` (without `--branch main`, a feature branch deploys as a preview).
 
 ### Run and test locally
 
 - `npm run test:functions`: contract tests of the function with an in-memory KV.
-- `npm run build`, then `npm run pages:dev`: the built shell plus the function on `http://localhost:8788`, with a local KV `CALLE7_DATA` (stored under `.wrangler/`, never uploaded).
+- `npm run build`, then `npm run pages:dev`: the built shell plus the function on `http://localhost:8788`, with a local KV for `CALLE7_DATA` (stored under `.wrangler/`; it never touches the real namespace).
 
 ## Adding a route-based feature MFE
 

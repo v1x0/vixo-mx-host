@@ -9,8 +9,8 @@
     "test": "ng test",
     "mock-bff": "node mock-bff/server.mjs",
     "test:functions": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/functions/*.test.mjs\"",
-    "pages:dev": "wrangler pages dev dist/vixo-mx-host/browser --kv CALLE7_DATA --port 8788",
-    "pages:deploy": "wrangler pages deploy dist/vixo-mx-host/browser --project-name vixo-mx-host"
+    "pages:dev": "wrangler pages dev --port 8788",
+    "pages:deploy": "wrangler pages deploy"
   },
   "prettier": {
     "printWidth": 100,
