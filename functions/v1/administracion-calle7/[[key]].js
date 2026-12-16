@@ -26,10 +26,25 @@ export async function onRequest({ request, params, env }) {
     case 'GET':
       return read(env.CALLE7_DATA, key);
     case 'PUT':
+      if (!(await withinWriteLimit(env.CALLE7_WRITES, request))) {
+        return new Response(null, { status: 429, headers: { 'Retry-After': '60' } });
+      }
       return write(env.CALLE7_DATA, key, request);
     default:
       return new Response(null, { status: 405, headers: { Allow: 'GET, PUT' } });
   }
+}
+
+// Writes per client IP, so one client cannot spend the daily KV write quota (1,000 on the Free plan) in seconds.
+// Counted per Cloudflare location and approximate; it slows abuse down, it does not stop it. Without the
+// binding (unit tests) every write is allowed.
+async function withinWriteLimit(limiter, request) {
+  if (!limiter) {
+    return true;
+  }
+  const client = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const { success } = await limiter.limit({ key: client });
+  return success;
 }
 
 async function read(store, key) {

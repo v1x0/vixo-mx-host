@@ -94,6 +94,28 @@ describe('administracion-calle7 persistence API', () => {
     assert.deepEqual(await fromApp.json(), BUILDING);
   });
 
+  it('PUT over the per-client write limit returns 429 and stores nothing; GET is not limited', async () => {
+    const keys = [];
+    const limiter = { limit: async ({ key }) => (keys.push(key), { success: false }) };
+    const request = (method, body) =>
+      new Request('https://shell.test/v1/administracion-calle7/building', {
+        method,
+        body,
+        headers: { 'CF-Connecting-IP': '203.0.113.7' },
+      });
+    const env = { CALLE7_DATA: kv, CALLE7_WRITES: limiter };
+
+    const put = await onRequest({ request: request('PUT', '{}'), params: { key: ['building'] }, env });
+    assert.equal(put.status, 429);
+    assert.equal(put.headers.get('Retry-After'), '60');
+    assert.deepEqual(keys, ['203.0.113.7']);
+    assert.equal(kv.values.size, 0);
+
+    const get = await onRequest({ request: request('GET'), params: { key: ['building'] }, env });
+    assert.equal(get.status, 404);
+    assert.equal(keys.length, 1);
+  });
+
   it('other methods return 405', async () => {
     for (const method of ['POST', 'DELETE', 'PATCH']) {
       const response = await call(method, 'building', method === 'DELETE' ? undefined : '{}');

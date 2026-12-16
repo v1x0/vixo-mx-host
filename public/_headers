@@ -1,0 +1,10 @@
+# Cloudflare Pages response headers for the static shell (not applied to Functions responses).
+# Other hosts (nginx on the Raspberry Pi) ignore this file.
+#
+# script-src: es-module-shims (shim mode) runs every module, remotes included, from blob: URLs.
+# style-src 'unsafe-inline': Angular adds component styles as <style> elements at runtime.
+# A new remote MFE origin must be added to script-src, style-src, font-src, img-src and connect-src.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' blob: https://administracionedificio.pages.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://administracionedificio.pages.dev; font-src 'self' https://fonts.gstatic.com https://administracionedificio.pages.dev; img-src 'self' data: https://administracionedificio.pages.dev; connect-src 'self' https://administracionedificio.pages.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
