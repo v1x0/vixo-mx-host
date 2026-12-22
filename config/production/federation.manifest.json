@@ -1,5 +1,6 @@
 {
-  "mfe-login": "/mfe/auth/remoteEntry.json",
-  "walletApp": "/mfe/wallet/remoteEntry.json",
-  "components-shared": "/mfe/shared/remoteEntry.json"
+  "mfe-login": "/auth/remoteEntry.json",
+  "mfe-pets": "/v1/pets/remoteEntry.json",
+  "walletApp": "/v1/wallet/remoteEntry.json",
+  "components-shared": "/v1/shared/remoteEntry.json"
 }

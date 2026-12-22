@@ -1,5 +1,13 @@
 [
   {
+    "remoteName": "mfe-pets",
+    "exposedModule": "./Routes",
+    "path": "pets",
+    "title": "Mascotas",
+    "icon": "pets",
+    "roles": []
+  },
+  {
     "remoteName": "walletApp",
     "exposedModule": "./routes",
     "path": "wallet",
