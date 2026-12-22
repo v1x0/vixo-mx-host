@@ -1,7 +1,8 @@
 {
-  "mfe-login": "http://localhost:4202/remoteEntry.json",
-  "walletApp": "https://v1x0.github.io/wallet/remoteEntry.json",
+  "mfe-login": "http://localhost:4203/remoteEntry.json",
+  "mfe-pets": "http://localhost:4205/remoteEntry.json",
+  "walletApp": "http://localhost:4201/remoteEntry.json",
   "resumeApp": "https://v1x0.github.io/resume-project/remoteEntry.json",
-  "libreria-personal": "http://localhost:4201/remoteEntry.json",
-  "components-shared": "http://localhost:4201/remoteEntry.json"
+  "libreria-personal": "http://localhost:4204/remoteEntry.json",
+  "components-shared": "http://localhost:4202/remoteEntry.json"
 }

@@ -1,4 +1,12 @@
 {
+  "/bff/api": {
+    "target": "http://localhost:3000",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/bff/api": "/api/v1"
+    }
+  },
   "/bff": {
     "target": "http://localhost:4300",
     "secure": false,

@@ -22,13 +22,13 @@ export function buildRoutes(registry: readonly MfeRegistryEntry[]): Routes {
         {
           path: 'home',
           title: `Inicio · ${APP_NAME}`,
-          canMatch: [authGuard],
+//          canMatch: [],
           loadComponent: () => import('../navigation/pages/home_page').then((m) => m.HomePageComponent),
         },
         {
           path: 'forbidden',
           title: `Acceso denegado · ${APP_NAME}`,
-          canMatch: [authGuard],
+//          canMatch: [authGuard],
           loadComponent: () =>
             import('../authorization/pages/forbidden_page').then((m) => m.ForbiddenPageComponent),
         },
@@ -44,7 +44,7 @@ function toFeatureRoute(entry: MfeRegistryEntry): Route {
   return {
     path: entry.path,
     title: `${entry.title} · ${APP_NAME}`,
-    canMatch: [authGuard, roleGuard],
+    // canMatch: [authGuard, roleGuard],
     data: { roles: entry.roles },
     loadChildren: () => inject(RemoteRoutesService).loadRoutes(entry),
   };
